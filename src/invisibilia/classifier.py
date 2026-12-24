@@ -69,6 +69,9 @@ _RULES: list[tuple[str, list[re.Pattern[str]]]] = [
             r"click[^.]{0,40}(link|button)[^.]{0,60}(confirm|verify|validate)",
             r"(confirm|verify) (your|this) (request|email address)[^.]{0,40}(by|within|clicking)",
             r"(unable|not able|could not|cannot|can't) (to )?verify your identity",
+            r"(enter|use|provide)[^.]{0,40}verification code",
+            r"(confirm|verify|validate)[^.]{0,30}(your )?(identity|email( address)?|request)"
+            r"[^.]{0,60}(verification code|click here)",
         ),
     ),
     (
@@ -76,6 +79,7 @@ _RULES: list[tuple[str, list[re.Pattern[str]]]] = [
         _rx(
             r"(submit|complete|fill (out|in)|use|visit|through|via)[^.]{0,80}"
             r"(web ?form|online form|request form|privacy (portal|center|centre)|"
+            r"online portal|dsar portal|do not sell[^.]{0,40}page|your privacy choices|"
             r"opt[- ]?out (page|form|portal|tool)|our (form|portal))",
             r"(do not|don't|cannot|can't|unable to) (accept|process|action)[^.]{0,60}"
             r"(by|via|through|over|sent to this) e-?mail",
@@ -91,11 +95,13 @@ _RULES: list[tuple[str, list[re.Pattern[str]]]] = [
             r"(deleted|removed|erased|suppressed|purged|opted you out)",
             r"we(’ve|'ve| have) (now |successfully )?"
             r"(processed|completed|honou?red|fulfilled|actioned) your",
-            r"your (deletion |opt[- ]out |erasure |removal )?request (has been|was|is now) "
-            r"(completed|processed|fulfilled|honou?red|actioned)",
+            r"your (deletion |opt[- ]out |erasure |removal )?request[^.]{0,60}(has been|was|is now) "
+            r"(completed|processed|fulfilled|honou?red|actioned|closed and fulfilled)",
             r"successfully (deleted|removed|opted|processed|suppressed)",
             r"(deletion|removal|erasure|opt[- ]out) (is|has been|was) (now )?(complete|completed|processed)",
             r"you have been (opted[- ]out|removed|unsubscribed|suppressed)",
+            r"(has|have) been added to (our|the) "
+            r"(suppression|opt[- ]?out|do[- ]?not[- ]?sell) list",
         ),
     ),
     (
@@ -110,6 +116,8 @@ _RULES: list[tuple[str, list[re.Pattern[str]]]] = [
             r"[^.]{0,40}(found|associated|on file|exists?|held|located|in our)",
             r"unable to (locate|find|identify)[^.]{0,80}(record|information|data|profile)",
             r"(have|hold|holds|has) no (personal )?(data|information|record)s?",
+            r"found no (personal )?(data|information|record|profile|match)(s|es)?",
+            r"(was|were) not found in (our|the) (database|system|records?)",
         ),
     ),
     (
@@ -117,7 +125,7 @@ _RULES: list[tuple[str, list[re.Pattern[str]]]] = [
         _rx(
             r"(unable|not able|cannot|can't|will not|won't|decline|declining|declined)"
             r"[^.]{0,60}(to )?(process|comply|honou?r|fulfil|fulfill|complete|action|delete)"
-            r"[^.]{0,40}(your )?(request|data|information)",
+            r"[^.]{0,40}(your |this )?(request|data|information)",
             r"your request (has been|is|was) (denied|rejected|declined)",
             r"(we|i) (must |have to )?(deny|reject|decline) your request",
             r"(is|are) (exempt|not subject to|not covered by)",
@@ -131,6 +139,8 @@ _RULES: list[tuple[str, list[re.Pattern[str]]]] = [
             r"(we|i)(’ve|'ve| have)? (have )?received your (request|email|message|inquiry|enquiry|submission)",
             r"thank(s| you) for (contacting|reaching out|writing|your (email|request|message|inquiry|enquiry))",
             r"(ticket|case|request|reference) (number|id|no\.?|#)\s*[:#]?\s*\w+",
+            r"(ticket|case|request|reference)\s*\(#?[A-Z0-9-]+\)",
+            r"(we|i)(’ve|'ve| have)? logged your (request|inquiry|enquiry)",
             r"will (respond|reply|get back|be in touch|process|review|action)[^.]{0,60}"
             r"(within|shortly|soon|as soon as)",
             r"(is|are) (being|currently) (processed|reviewed|handled)",
