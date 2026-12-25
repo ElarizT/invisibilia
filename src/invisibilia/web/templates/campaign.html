@@ -41,7 +41,7 @@
     <div class="card-head"><h2>The letter</h2><span class="pill tone-muted">{{ regulation.short }}</span></div>
     <p class="muted small">Based on where {{ active.data.full_name }} lives, requests rely on the {{ regulation.name }}. Brokers get {{ regulation.deadline_days }} days to answer{% if not regulation.binding %}; this is a request rather than a legal demand, because no specific deletion law applies there{% endif %}. Example{% if sample %} for {{ sample.name }}{% endif %}:</p>
     <p class="mono-head">{{ preview_subject }}</p>
-    <pre class="letter">{{ preview_body }}</pre>
+    <pre class="letter" tabindex="0" role="group" aria-label="Email text">{{ preview_body }}</pre>
     <p class="muted small">To change which details are disclosed, <a href="/profiles/{{ active.id }}">edit the profile</a>.</p>
   </section>
 </div>
