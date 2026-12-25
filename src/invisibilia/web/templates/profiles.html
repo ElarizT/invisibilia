@@ -10,7 +10,7 @@
 {% if rows %}
 <section class="card flush">
 <table class="table">
-  <thead><tr><th>Profile</th><th>Lives in</th><th>Requests</th><th></th></tr></thead>
+  <thead><tr><th>Profile</th><th>Lives in</th><th>Requests</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
   <tbody>
   {% for p in rows %}
   <tr{% if p.archived %} class="off"{% endif %}>
