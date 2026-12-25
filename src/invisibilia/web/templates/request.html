@@ -47,7 +47,7 @@
       <p class="mono-head">{{ m.subject }}</p>
       <p class="muted small">To {{ m.to_addr }} · {{ 'reminder' if m.kind == 'follow_up' else 'first request' }} ·
         {% if m.state == 'draft' %}waiting for your approval{% elif m.state == 'queued' %}approved, in the queue{% else %}failed: {{ m.error }}{% endif %}</p>
-      <details class="peek"><summary>Read the email</summary><pre class="letter">{{ m.body }}</pre></details>
+      <details class="peek"><summary>Read the email</summary><pre class="letter" tabindex="0" role="group" aria-label="Email text">{{ m.body }}</pre></details>
       <div class="button-row">
         {% if m.state == 'draft' %}
         <form method="post" action="/messages/{{ m.id }}/approve"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="next" value="/requests/{{ item.id }}"><button class="btn primary" type="submit">Approve</button></form>
@@ -74,7 +74,7 @@
         <time class="muted small">{{ m.sent_at | datetime }}</time>
       </summary>
       {% if m.direction == 'in' and m.classification %}<p class="muted small">Read as: <strong>{{ reply_label(m.classification) }}</strong></p>{% endif %}
-      <pre class="letter">{{ m.body }}</pre>
+      <pre class="letter" tabindex="0" role="group" aria-label="Email text">{{ m.body }}</pre>
     </details>
     {% else %}
     <p class="muted">Nothing has been sent or received yet.</p>

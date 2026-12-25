@@ -6,7 +6,8 @@ All notable changes are listed here. The format follows
 
 ## Unreleased
 
-Nothing yet.
+- Long email texts in the outbox, a request and the campaign preview can be scrolled with the
+  keyboard, and the action columns have a heading for screen readers.
 
 ## 0.2.0
 

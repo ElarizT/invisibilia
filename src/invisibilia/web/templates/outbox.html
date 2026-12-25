@@ -28,7 +28,7 @@
     <table class="table">
       <thead><tr>
         <th class="check"><input type="checkbox" data-check-all aria-label="Select all on this page"></th>
-        <th>To</th><th>Email</th><th>Type</th><th></th>
+        <th>To</th><th>Email</th><th>Type</th><th><span class="visually-hidden">Actions</span></th>
       </tr></thead>
       <tbody>
       {% for m in drafts %}
@@ -36,7 +36,7 @@
         <td class="check"><input type="checkbox" name="ids" value="{{ m.id }}" aria-label="Select email to {{ m.request.broker.name }}"></td>
         <td><a href="/requests/{{ m.request_id }}"><strong>{{ m.request.broker.name }}</strong></a><br><span class="muted small">{{ m.to_addr }}</span></td>
         <td>
-          <details class="peek"><summary>{{ m.subject }}</summary><pre class="letter">{{ m.body }}</pre></details>
+          <details class="peek"><summary>{{ m.subject }}</summary><pre class="letter" tabindex="0" role="group" aria-label="Email text">{{ m.body }}</pre></details>
         </td>
         <td>{{ 'Reminder' if m.kind == 'follow_up' else 'First request' }}</td>
         <td class="actions"><button class="link danger" type="submit" formaction="/messages/{{ m.id }}/discard" formnovalidate>Discard</button></td>
@@ -56,7 +56,7 @@
 <section class="card">
   <h2>Could not be sent <span class="muted">({{ failed | length }})</span></h2>
   <table class="table">
-    <thead><tr><th>To</th><th>What went wrong</th><th></th></tr></thead>
+    <thead><tr><th>To</th><th>What went wrong</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
     <tbody>
     {% for m in failed %}
     <tr>
@@ -78,12 +78,12 @@
   {% if queued %}
   <p class="muted small">{% if smtp_ready %}Sent from your mailbox, at most {{ policy.daily_limit }} per day and one every {{ policy.min_interval_seconds }} seconds, so your address is not mistaken for a spammer.{% else %}Send these yourself: “Open in mail app” starts a ready-written email. Then mark it as sent so the deadline starts running.{% endif %}</p>
   <table class="table">
-    <thead><tr><th>To</th><th>Email</th><th></th></tr></thead>
+    <thead><tr><th>To</th><th>Email</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
     <tbody>
     {% for m in queued %}
     <tr>
       <td><a href="/requests/{{ m.request_id }}"><strong>{{ m.request.broker.name }}</strong></a><br><span class="muted small">{{ m.to_addr }}</span></td>
-      <td><details class="peek"><summary>{{ m.subject }}</summary><pre class="letter">{{ m.body }}</pre></details></td>
+      <td><details class="peek"><summary>{{ m.subject }}</summary><pre class="letter" tabindex="0" role="group" aria-label="Email text">{{ m.body }}</pre></details></td>
       <td class="actions">
         {% if not smtp_ready %}
         <a class="link" href="{{ mailto(m) }}">Open in mail app</a>
