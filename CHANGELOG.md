@@ -6,7 +6,8 @@ All notable changes are listed here. The format follows
 
 ## Unreleased
 
-Nothing yet.
+- The Requests page can export the listed requests as a CSV file. The file follows the current
+  filter and search, and holds no email text or profile details.
 
 ## 0.2.0
 
