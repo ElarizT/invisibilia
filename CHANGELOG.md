@@ -6,7 +6,7 @@ All notable changes are listed here. The format follows
 
 ## Unreleased
 
-Nothing yet.
+- The outbox and the broker list fit a 320 px wide window, such as a 1280 px one at 400% zoom.
 
 ## 0.2.0
 
