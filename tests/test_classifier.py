@@ -35,6 +35,40 @@ CASES = [
     ),
     ("Your ticket number: 48213. Our team is currently reviewing it.", c.ACKNOWLEDGED),
     ("Hi, could you tell me a bit more about what prompted this?", c.OTHER),
+    (
+        "To confirm your identity, please enter the 6-digit verification code on our portal.",
+        c.NEEDS_VERIFICATION,
+    ),
+    (
+        "To verify your email address, please click here within 24 hours.",
+        c.NEEDS_VERIFICATION,
+    ),
+    (
+        "Please submit your privacy request via our Do Not Sell My Personal Information page.",
+        c.USE_WEB_FORM,
+    ),
+    (
+        "We only accept data subject requests through our online portal.",
+        c.USE_WEB_FORM,
+    ),
+    ("Your profile has been added to our suppression list.", c.COMPLETED),
+    (
+        "Your request to delete your personal information is now closed and fulfilled.",
+        c.COMPLETED,
+    ),
+    (
+        "After searching our systems, we found no personal data associated with your email address.",
+        c.NO_DATA,
+    ),
+    ("Your email address was not found in our database.", c.NO_DATA),
+    (
+        "Because you are not a resident of California, we cannot honor this request.",
+        c.REJECTED,
+    ),
+    (
+        "Your privacy request (#DSR-10492) has been logged and assigned to our privacy team.",
+        c.ACKNOWLEDGED,
+    ),
 ]
 
 
@@ -78,3 +112,10 @@ def test_quoted_text_is_ignored():
     assert "deleted" not in c.strip_quoted(body)
     outlook = "We received your request.\n\n-----Original Message-----\nFrom: Alex <alex@example.org>\nPlease delete... has been deleted"
     assert "has been deleted" not in c.strip_quoted(outlook)
+
+
+def test_ambiguous_reply_stays_safe():
+    text = "Could you clarify which service or account this relates to?"
+    result = c.classify("Re: request", text)
+    assert result.label == c.OTHER
+    assert result.needs_review
