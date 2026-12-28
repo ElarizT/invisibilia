@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import csv
+import io
 from collections import Counter
+from datetime import datetime
 from email.message import EmailMessage
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Request
+from fastapi import APIRouter, Depends, Form, HTTPException, Request, Response
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
@@ -367,6 +370,31 @@ def message_mark_sent(
 # -- requests ----------------------------------------------------------------
 
 
+def _filtered_requests(profile: Profile, show: str, q: str):
+    """The profile's requests that match the filter and search, most recent activity first."""
+    query = (
+        select(RemovalRequest)
+        .where(RemovalRequest.profile_id == profile.id)
+        .join(Broker)
+        .options(selectinload(RemovalRequest.broker))
+    )
+    if show in FILTERS:
+        statuses = FILTERS[show][1]
+        if show == "attention":
+            query = query.where(
+                RemovalRequest.status.in_(statuses)
+                | (RemovalRequest.needs_review.is_(True) & (RemovalRequest.status != S.CANCELLED))
+            )
+        else:
+            query = query.where(RemovalRequest.status.in_(statuses))
+    if q.strip():
+        like = f"%{q.strip()}%"
+        query = query.where(
+            or_(Broker.name.ilike(like), Broker.dba.ilike(like), RemovalRequest.ref.ilike(like))
+        )
+    return query.order_by(RemovalRequest.last_activity_at.desc(), RemovalRequest.id.desc())
+
+
 @router.get("/requests")
 def requests_list(
     request: Request, db: Session = Depends(get_db), show: str = "", q: str = "", page: int = 1
@@ -397,28 +425,10 @@ def requests_list(
             number += review_extra or 0
         chips.append((key, label, number))
 
-    query = scoped.join(Broker).options(selectinload(RemovalRequest.broker))
-    if show in FILTERS:
-        statuses = FILTERS[show][1]
-        if show == "attention":
-            query = query.where(
-                RemovalRequest.status.in_(statuses)
-                | (RemovalRequest.needs_review.is_(True) & (RemovalRequest.status != S.CANCELLED))
-            )
-        else:
-            query = query.where(RemovalRequest.status.in_(statuses))
-    if q.strip():
-        like = f"%{q.strip()}%"
-        query = query.where(
-            or_(Broker.name.ilike(like), Broker.dba.ilike(like), RemovalRequest.ref.ilike(like))
-        )
+    query = _filtered_requests(profile, show, q)
     total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
     page = max(1, page)
-    rows = db.scalars(
-        query.order_by(RemovalRequest.last_activity_at.desc(), RemovalRequest.id.desc())
-        .limit(PAGE_SIZE)
-        .offset((page - 1) * PAGE_SIZE)
-    ).all()
+    rows = db.scalars(query.limit(PAGE_SIZE).offset((page - 1) * PAGE_SIZE)).all()
     return render(
         request,
         db,
@@ -430,6 +440,51 @@ def requests_list(
         total=total,
         page=page,
         pages=max(1, -(-total // PAGE_SIZE)),
+    )
+
+
+def _csv_text(value: str) -> str:
+    """Keep a spreadsheet from running text that looks like a formula."""
+    return f"'{value}" if value.startswith(("=", "+", "-", "@", "\t", "\r")) else value
+
+
+def _csv_date(value: datetime | None) -> str:
+    return f"{value:%Y-%m-%d}" if value else ""
+
+
+@router.get("/requests/export.csv")
+def requests_export(request: Request, db: Session = Depends(get_db), show: str = "", q: str = ""):
+    profile = active_profile(request, db)
+    if profile is None:
+        return redirect("/")
+    out = io.StringIO()
+    writer = csv.writer(out)
+    writer.writerow(
+        ("Broker", "Recipient", "Law", "Reference", "Round", "Status", "Sent", "Due")
+        + ("Completed", "Reminders sent", "Last activity")
+    )
+    for item in db.scalars(_filtered_requests(profile, show, q)):
+        writer.writerow(
+            (
+                _csv_text(item.broker.name),
+                _csv_text(item.recipient),
+                item.regulation,
+                item.ref,
+                item.cycle,
+                item.status,
+                _csv_date(item.sent_at),
+                _csv_date(item.due_at),
+                _csv_date(item.completed_at),
+                item.follow_ups,
+                _csv_date(item.last_activity_at),
+            )
+        )
+    name = f"invisibilia-requests-{utcnow():%Y%m%d}.csv"
+    # The byte order mark tells Excel that the file is UTF-8.
+    return Response(
+        "\ufeff" + out.getvalue(),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{name}"'},
     )
 
 

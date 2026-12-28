@@ -6,9 +6,8 @@ All notable changes are listed here. The format follows
 
 ## Unreleased
 
-- The outbox and the broker list fit a 320 px wide window, such as a 1280 px one at 400% zoom.
-- Long email texts in the outbox, a request and the campaign preview can be scrolled with the
-  keyboard, and the action columns have a heading for screen readers.
+- The Requests page can export the listed requests as a CSV file. The file follows the current
+  filter and search, and holds no email text or profile details.
 
 ## 0.2.0
 

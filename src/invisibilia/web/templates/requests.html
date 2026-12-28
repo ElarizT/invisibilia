@@ -19,6 +19,7 @@
     <input type="search" name="q" value="{{ q }}" placeholder="Broker or reference" aria-label="Search requests">
     <button class="btn" type="submit">Search</button>
   </form>
+  {% if rows %}<a class="btn" href="/requests/export.csv{{ qs(request, page=None) }}">Export as CSV</a>{% endif %}
 </div>
 
 <section class="card flush">

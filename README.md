@@ -142,6 +142,7 @@ A background loop runs every 30 seconds and does whatever is due. More detail in
 - Each letter contains only the details you chose to disclose, and tells the broker to use
   them for nothing but the request.
 - Export everything as JSON, or delete everything, from Settings.
+- Export the Requests page as CSV, for a spreadsheet.
 
 Read [docs/security.md](docs/security.md) before exposing the dashboard beyond your own
 machine.

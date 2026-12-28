@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import csv
+import io
 import json
 import re
 
@@ -66,6 +68,7 @@ def test_first_run_requires_setup_then_login(browser):
 
     browser.post("/logout")
     assert browser.get("/requests").url.path == "/login"
+    assert browser.get("/requests/export.csv").url.path == "/login"
     assert browser.post("/login", {"password": "wrong password"}).status_code == 401
     response = browser.post("/login", {"password": PASSWORD, "next": "/brokers"})
     assert response.url.path == "/brokers"
@@ -154,6 +157,55 @@ def test_whole_journey_without_a_mailbox(signed_in):
     assert statuses == ["completed", "queued", "queued"]
     unsent = [r for r in export["profiles"][0]["requests"] if r["status"] == "queued"]
     assert "Alex Q. Example" in unsent[0]["messages"][0]["body"]
+
+
+def test_requests_export_as_csv(signed_in):
+    b = signed_in
+    b.get("/profiles/new")
+    b.post("/profiles/new", PROFILE_FORM)
+    names = ('Shady "Lists", Inc.', "=HYPERLINK(1)", "Zürich Data")
+    for number, name in enumerate(names):
+        b.get("/brokers/new")
+        b.post("/brokers/new", {"name": name, "email": f"privacy{number}@shady.example"})
+    b.get("/campaign")
+    b.post("/campaign", {"scope": "all"})
+
+    def export(query=""):
+        response = b.get(f"/requests/export.csv{query}")
+        assert response.headers["content-type"] == "text/csv; charset=utf-8"
+        assert re.search(
+            r'^attachment; filename="invisibilia-requests-\d{8}\.csv"$',
+            response.headers["content-disposition"],
+        )
+        return response, list(csv.DictReader(io.StringIO(response.content.decode("utf-8-sig"))))
+
+    response, rows = export()
+    total = len(json.loads(b.get("/settings/export").text)["profiles"][0]["requests"])
+    assert len(rows) == total > 50  # more than one page of the list
+    assert list(rows[0]) == [
+        "Broker",
+        "Recipient",
+        "Law",
+        "Reference",
+        "Round",
+        "Status",
+        "Sent",
+        "Due",
+        "Completed",
+        "Reminders sent",
+        "Last activity",
+    ]
+    brokers = [row["Broker"] for row in rows]
+    assert 'Shady "Lists", Inc.' in brokers and "Zürich Data" in brokers
+    assert "'=HYPERLINK(1)" in brokers and "=HYPERLINK(1)" not in brokers
+    assert "Alex Example" not in response.text and "alex@example.org" not in response.text
+
+    # The link on the page keeps the filter and the search.
+    page = b.get("/requests?show=unsent&q=shady")
+    link = "/requests/export.csv?show=unsent&amp;q=shady"
+    assert link in page.text
+    assert [row["Broker"] for row in export("?show=unsent&q=shady")[1]] == ['Shady "Lists", Inc.']
+    assert export("?show=resolved")[1] == []
 
 
 def test_personal_data_is_encrypted_on_disk(signed_in, tmp_path):
