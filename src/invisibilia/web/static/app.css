@@ -314,6 +314,11 @@ textarea.letter { width: 100%; max-height: none; }
   .search input[type="search"] { width: auto; flex: 1; }
   .search { flex: 1; }
 }
+@media (max-width: 480px) {
+  .table td { overflow-wrap: anywhere; }
+  .table .actions { white-space: normal; }
+  .search.wide { flex-wrap: wrap; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .btn, .nav a, .chips a { transition: background-color 0.12s ease; }
 }
